@@ -2276,17 +2276,19 @@ func (s *AgentService) buildRunFunc(canvasID string, versionRow *entity.UserCanv
 
 		// usagePayload returns the aggregated per-run token usage as a
 		// JSON-serializable map, or nil when no sink was installed.
-		usagePayload := func() map[string]int {
+		usagePayload := func() map[string]any {
 			sink := tokenizer.GetRunUsage(ctx)
 			if sink == nil {
 				return nil
 			}
+
 			pt, ct, tt, calls := sink.Snapshot()
-			return map[string]int{
+			return map[string]any{
 				"prompt_tokens":     pt,
 				"completion_tokens": ct,
 				"total_tokens":      tt,
 				"calls":             calls,
+				"records":           sink.CallSnapshot(),
 			}
 		}
 
