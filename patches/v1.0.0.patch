@@ -1,0 +1,28 @@
+diff --git a/internal/service/agent.go b/internal/service/agent.go
+index eed0f972a..6c5c1a59c 100644
+--- a/internal/service/agent.go
++++ b/internal/service/agent.go
+@@ -2274,19 +2274,21 @@ func (s *AgentService) buildRunFunc(canvasID string, versionRow *entity.UserCanv
+ 			})
+ 		}
+ 
+ 		// usagePayload returns the aggregated per-run token usage as a
+ 		// JSON-serializable map, or nil when no sink was installed.
+-		usagePayload := func() map[string]int {
++		usagePayload := func() map[string]any {
+ 			sink := tokenizer.GetRunUsage(ctx)
+ 			if sink == nil {
+ 				return nil
+ 			}
++
+ 			pt, ct, tt, calls := sink.Snapshot()
+-			return map[string]int{
++			return map[string]any{
+ 				"prompt_tokens":     pt,
+ 				"completion_tokens": ct,
+ 				"total_tokens":      tt,
+ 				"calls":             calls,
++				"records":           sink.CallSnapshot(),
+ 			}
+ 		}
+ 
